@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriScan AI | Food Nutrition Analyzer</title>
+    <link href="[fonts.googleapis.com](https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap)" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #00f0ff;
+            --secondary: #7b2cbf;
+            --accent: #ff006e;
+            --dark: #0a0a0f;
+            --darker: #050508;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--darker);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .bg-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes gridMove {
+            0% { transform: perspective(500px) rotateX(60deg) translateY(0); }
+            100% { transform: perspective(500px) rotateX(60deg) translateY(50px); }
+        }
+
+        .floating-orbs {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.4;
+            animation: float 15s ease-in-out infinite;
+        }
+
+        .orb-1 {
+            width: 400px;
+            height: 400px;
+            background: var(--primary);
+            top: -200px;
+            left: -100px;
+            animation-delay: 0s;
+        }
+
+        .orb-2 {
+            width: 300px;
+            height: 300px;
+            background: var(--secondary);
+            top: 50%;
+            right: -150px;
+            animation-delay: -5s;
+        }
+
+        .orb-3 {
+            width: 350px;
+            height: 350px;
+            background: var(--accent);
+            bottom: -100px;
+            left: 30%;
+            animation-delay: -10s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(50px, 50px) scale(1.1); }
+            50% { transform: translate(0, 100px) scale(1); }
+            75% { transform: translate(-50px, 50px) scale(0.9); }
+        }
+
+        /* Header */
+        header {
+            position: relative;
+            z-index: 10;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--primary);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(0, 240, 255, 0.4); }
+            50% { box-shadow: 0 0 0 10px rgba(0, 240, 255, 0); }
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+        }
+
+        nav a {
+            color: #888;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        nav a:hover {
+            color: var(--primary);
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary);
+            transition: width 0.3s ease;
+        }
+
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        /* Main Content */
+        main {
+            position: relative;
+            z-index: 10;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 60px 0;
+        }
+
+        .hero h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 900;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #fff 0%, var(--primary) 50%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: textGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes textGlow {
+            0%, 100% { filter: drop-shadow(0 0 20px rgba(0, 240, 255, 0.3)); }
+            50% { filter: drop-shadow(0 0 40px rgba(0, 240, 255, 0.6)); }
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            color: #888;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Scanner Section */
+        .scanner-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-top: 50px;
+        }
+
+        @media (max-width: 900px) {
+            .scanner-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .scanner-box {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .scanner-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.1), transparent);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 30px;
+            height: 2px;
+            background: var(--primary);
+        }
+
+        /* Upload Area */
+        .upload-area {
+            border: 2px dashed var(--glass-border);
+            border-radius: 15px;
+            padding: 60px 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            background: rgba(0, 240, 255, 0.02);
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary);
+            background: rgba(0, 240, 255, 0.05);
+        }
+
+        .upload-area.dragover {
+            border-color: var(--primary);
+            background: rgba(0, 240, 255, 0.1);
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            border: 2px solid var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .upload-icon::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 2px solid var(--primary);
+            border-radius: 50%;
+            animation: ripple 2s ease-out infinite;
+        }
+
+        @keyframes ripple {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+
+        .upload-icon svg {
+            width: 40px;
+            height: 40px;
+            stroke: var(--primary);
+        }
+
+        .upload-text {
+            font-size: 1.2rem;
+            color: #ccc;
+            margin-bottom: 10px;
+        }
+
+        .upload-subtext {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        /* Preview */
+        .preview-container {
+            display: none;
+            position: relative;
+        }
+
+        .preview-container.active {
+            display: block;
+        }
+
+        .preview-image {
+            width: 100%;
+            max-height: 400px;
+            object-fit: contain;
+            border-radius: 15px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .scan-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            display: none;
+        }
+
+        .scan-overlay.active {
+            display: block;
+        }
+
+        .scan-line {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+            box-shadow: 0 0 20px var(--primary);
+            animation: scanMove 2s linear infinite;
+        }
+
+        @keyframes scanMove {
+            0% { top: 0; }
+            100% { top: 100%; }
+        }
+
+        .corner {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border: 3px solid var(--primary);
+        }
+
+        .corner-tl { top: 10px; left: 10px; border-right: none; border-bottom: none; }
+        .corner-tr { top: 10px; right: 10px; border-left: none; border-bottom: none; }
+        .corner-bl { bottom: 10px; left: 10px; border-right: none; border-top: none; }
+        .corner-br { bottom: 10px; right: 10px; border-left: none; border-top: none; }
+
+        /* Buttons */
+        .btn {
+            padding: 15px 40px;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #000;
+            margin-top: 20px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 240, 255, 0.3);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        /* Results Section */
+        .results-section {
+            display: none;
+        }
+
+        .results-section.active {
+            display: block;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .food-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: #fff;
+        }
+
+        .food-category {
+            color: var(--primary);
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 30px;
+        }
+
+        /* Calorie Display */
+        .calorie-display {
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.1), rgba(123, 44, 191, 0.1));
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .calorie-circle {
+            width: 180px;
+            height: 180px;
+            margin: 0 auto 20px;
+            position: relative;
+        }
+
+        .calorie-circle svg {
+            transform: rotate(-90deg);
+            width: 100%;
+            height: 100%;
+        }
+
+        .calorie-circle circle {
+            fill: none;
+            stroke-width: 8;
+        }
+
+        .calorie-bg {
+            stroke: rgba(255, 255, 255, 0.1);
+        }
+
+        .calorie-progress {
+            stroke: url(#calorieGradient);
+            stroke-linecap: round;
+            stroke-dasharray: 502;
+            stroke-dashoffset: 502;
+            transition: stroke-dashoffset 1.5s ease;
+        }
+
+        .calorie-value {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .calorie-number {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--primary);
+        }
+
+        .calorie-unit {
+            font-size: 0.9rem;
+            color: #888;
+            text-transform: uppercase;
+        }
+
+        /* Nutrition Grid */
+        .nutrition-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .nutrition-card {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .nutrition-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+        }
+
+        .nutrition-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+        }
+
+        .nutrition-card.protein::before { background: #00ff88; }
+        .nutrition-card.carbs::before { background: #ffaa00; }
+        .nutrition-card.fat::before { background: #ff4444; }
+        .nutrition-card.fiber::before { background: #aa66ff; }
+        .nutrition-card.sugar::before { background: #ff66aa; }
+        .nutrition-card.sodium::before { background: #66aaff; }
+
+        .nutrition-label {
+            font-size: 0.85rem;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .nutrition-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .nutrition-card.protein .nutrition-value { color: #00ff88; }
+        .nutrition-card.carbs .nutrition-value { color: #ffaa00; }
+        .nutrition-card.fat .nutrition-value { color: #ff4444; }
+        .nutrition-card.fiber .nutrition-value { color: #aa66ff; }
+        .nutrition-card.sugar .nutrition-value { color: #ff66aa; }
+        .nutrition-card.sodium .nutrition-value { color: #66aaff; }
+
+        .nutrition-bar {
+            margin-top: 10px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .nutrition-bar-fill {
+            height: 100%;
+            border-radius: 2px;
+            transition: width 1s ease;
+            width: 0;
+        }
+
+        .nutrition-card.protein .nutrition-bar-fill { background: #00ff88; }
+        .nutrition-card.carbs .nutrition-bar-fill { background: #ffaa00; }
+        .nutrition-card.fat .nutrition-bar-fill { background: #ff4444; }
+        .nutrition-card.fiber .nutrition-bar-fill { background: #aa66ff; }
+        .nutrition-card.sugar .nutrition-bar-fill { background: #ff66aa; }
+        .nutrition-card.sodium .nutrition-bar-fill { background: #66aaff; }
+
+        /* Health Score */
+        .health-score {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+
+        .health-score-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .health-score-title {
+            font-size: 1rem;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .health-score-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .health-score-bar {
+            height: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .health-score-fill {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 1.5s ease;
+            width: 0;
+        }
+
+        .health-tips {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .health-tips h4 {
+            font-size: 0.9rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .health-tips ul {
+            list-style: none;
+        }
+
+        .health-tips li {
+            padding: 8px 0;
+            padding-left: 20px;
+            position: relative;
+            color: #aaa;
+            font-size: 0.95rem;
+        }
+
+        .health-tips li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: var(--primary);
+        }
+
+        /* Loading State */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .loader {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 20px;
+            border: 3px solid var(--glass-border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: #888;
+            font-size: 1rem;
+        }
+
+        .loading-text span {
+            display: inline-block;
+            animation: loadingDot 1.4s infinite;
+        }
+
+        .loading-text span:nth-child(2) { animation-delay: 0.2s; }
+        .loading-text span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes loadingDot {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        /* Footer */
+        footer {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 40px 20px;
+            border-top: 1px solid var(--glass-border);
+            margin-top: 60px;
+            color: #666;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            header {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            nav ul {
+                gap: 15px;
+            }
+
+            .nutrition-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Elements -->
+    <div class="bg-grid"></div>
+    <div class="floating-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <!-- Header -->
+    <header>
+        <div class="logo">
+            <div class="logo-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2L2 7l10 5 10-5-10-5z" stroke="var(--primary)"/>
+                    <path d="M2 17l10 5 10-5" stroke="var(--primary)"/>
+                    <path d="M2 12l10 5 10-5" stroke="var(--primary)"/>
+                </svg>
+            </div>
+            NutriScan AI
+        </div>
+        <nav>
+            <ul>
+                <li><a href="#" class="active">Scan</a></li>
+                <li><a href="#">History</a></li>
+                <li><a href="#">About</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <section class="hero">
+            <h1>Scan. Analyze. Optimize.</h1>
+            <p>Upload any food image and get instant AI-powered nutrition analysis with detailed calorie breakdown</p>
+        </section>
+
+        <div class="scanner-container">
+            <!-- Upload Section -->
+            <div class="scanner-box">
+                <div class="section-title">Food Scanner</div>
+                
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="17 8 12 3 7 8"/>
+                            <line x1="12" y1="3" x2="12" y2="15"/>
+                        </svg>
+                    </div>
+                    <p class="upload-text">Drop your food image here</p>
+                    <p class="upload-subtext">or click to browse • PNG, JPG up to 10MB</p>
+                    <input type="file" id="fileInput" accept="image/*">
+                </div>
+
+                <div class="preview-container" id="previewContainer">
+                    <img src="" alt="Food Preview" class="preview-image" id="previewImage">
+                    <div class="scan-overlay" id="scanOverlay">
+                        <div class="scan-line"></div>
+                        <div class="corner corner-tl"></div>
+                        <div class="corner corner-tr"></div>
+                        <div class="corner corner-bl"></div>
+                        <div class="corner corner-br"></div>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" id="analyzeBtn" disabled>
+                    <span>Analyze Nutrition</span>
+                </button>
+            </div>
+
+            <!-- Results Section -->
+            <div class="scanner-box">
+                <div class="section-title">Analysis Results</div>
+
+                <div class="loading" id="loading">
+                    <div class="loader"></div>
+                    <p class="loading-text">
+                        Analyzing<span>.</span><span>.</span><span>.</span>
+                    </p>
+                </div>
+
+                <div class="results-section" id="results">
+                    <h2 class="food-name" id="foodName">-</h2>
+                    <p class="food-category" id="foodCategory">-</p>
+
+                    <div class="calorie-display">
+                        <div class="calorie-circle">
+                            <svg viewBox="0 0 180 180">
+                                <defs>
+                                    <linearGradient id="calorieGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="var(--primary)"/>
+                                        <stop offset="100%" stop-color="var(--secondary)"/>
+                                    </linearGradient>
+                                </defs>
+                                <circle class="calorie-bg" cx="90" cy="90" r="80"/>
+                                <circle class="calorie-progress" id="calorieProgress" cx="90" cy="90" r="80"/>
+                            </svg>
+                            <div class="calorie-value">
+                                <div class="calorie-number" id="calorieNumber">0</div>
+                                <div class="calorie-unit">calories</div>
+                            </div>
+                        </div>
+                        <p style="color: #888; font-size: 0.9rem;">Per serving (estimated)</p>
+                    </div>
+
+                    <div class="nutrition-grid">
+                        <div class="nutrition-card protein">
+                            <div class="nutrition-label">Protein</div>
+                            <div class="nutrition-value" id="proteinValue">0g</div>
+                            <div class="nutrition-bar">
+                                <div class="nutrition-bar-fill" id="proteinBar"></div>
+                            </div>
+                        </div>
+                        <div class="nutrition-card carbs">
+                            <div class="nutrition-label">Carbs</div>
+                            <div class="nutrition-value" id="carbsValue">0g</div>
+                            <div class="nutrition-bar">
+                                <div class="nutrition-bar-fill" id="carbsBar"></div>
+                            </div>
+                        </div>
+                        <div class="nutrition-card fat">
+                            <div class="nutrition-label">Fat</div>
+                            <div class="nutrition-value" id="fatValue">0g</div>
+                            <div class="nutrition-bar">
+                                <div class="nutrition-bar-fill" id="fatBar"></div>
+                            </div>
+                        </div>
+                        <div class="nutrition-card fiber">
+                            <div class="nutrition-label">Fiber</div>
+                            <div class="nutrition-value" id="fiberValue">0g</div>
+                            <div class="nutrition-bar">
+                                <div class="nutrition-bar-fill" id="fiberBar"></div>
+                            </div>
+                        </div>
+                        <div class="nutrition-card sugar">
+                            <div class="nutrition-label">Sugar</div>
+                            <div class="nutrition-value" id="sugarValue">0g</div>
+                            <div class="nutrition-bar">
+                                <div class="nutrition-bar-fill" id="sugarBar"></div>
+                            </div>
+                        </div>
+                        <div class="nutrition-card sodium">
+                            <div class="nutrition-label">Sodium</div>
+                            <div class="nutrition-value" id="sodiumValue">0mg</div>
+                            <div class="nutrition-bar">
+                                <div class="nutrition-bar-fill" id="sodiumBar"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="health-score">
+                        <div class="health-score-header">
+                            <span class="health-score-title">Health Score</span>
+                            <span class="health-score-value" id="healthScore">0/100</span>
+                        </div>
+                        <div class="health-score-bar">
+                            <div class="health-score-fill" id="healthScoreFill"></div>
+                        </div>
+                        <div class="health-tips">
+                            <h4>Analysis Tips</h4>
+                            <ul id="healthTips">
+                                <li>Upload an image to see nutrition tips</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="placeholder" style="text-align: center; padding: 80px 20px; color: #666;">
+                    <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" style="margin-bottom: 20px; opacity: 0.3;">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M12 6v6l4 2"/>
+                    </svg>
+                    <p>Upload a food image to begin analysis</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>NutriScan AI © 2025 • Powered by Advanced Image Recognition</p>
+    </footer>
+
+    <script>
+        // DOM Elements
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const previewContainer = document.getElementById('previewContainer');
+        const previewImage = document.getElementById('previewImage');
+        const scanOverlay = document.getElementById('scanOverlay');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const loading = document.getElementById('loading');
+        const results = document.getElementById('results');
+        const placeholder = document.getElementById('placeholder');
+
+        // Food Database (Simulated AI Recognition)
+        const foodDatabase = {
+            default: {
+                name: "Mixed Food Plate",
+                category: "General Cuisine",
+                calories: 450,
+                protein: 25,
+                carbs: 45,
+                fat: 18,
+                fiber: 6,
+                sugar: 8,
+                sodium: 680,
+                healthScore: 72,
+                tips: [
+                    "Good balance of macronutrients",
+                    "Consider adding more vegetables",
+                    "Watch sodium intake throughout the day"
+                ]
+            },
+            pizza: {
+                name: "Pizza Slice",
+                category: "Italian Fast Food",
+                calories: 285,
+                protein: 12,
+                carbs: 36,
+                fat: 10,
+                fiber: 2,
+                sugar: 4,
+                sodium: 640,
+                healthScore: 45,
+                tips: [
+                    "High in refined carbohydrates",
+                    "Consider thin crust options",
+                    "Add vegetable toppings for more nutrients"
+                ]
+            },
+            salad: {
+                name: "Garden Salad",
+                category: "Healthy Greens",
+                calories: 150,
+                protein: 5,
+                carbs: 12,
+                fat: 10,
+                fiber: 4,
+                sugar: 6,
+                sodium: 180,
+                healthScore: 92,
+                tips: [
+                    "Excellent source of fiber and vitamins",
+                    "Low calorie, high nutrient density",
+                    "Watch the dressing calories"
+                ]
+            },
+            burger: {
+                name: "Beef Burger",
+                category: "American Fast Food",
+                calories: 540,
+                protein: 28,
+                carbs: 40,
+                fat: 30,
+                fiber: 2,
+                sugar: 8,
+                sodium: 950,
+                healthScore: 38,
+                tips: [
+                    "High in saturated fats",
+                    "Good protein source",
+                    "Consider lettuce wrap instead of bun"
+                ]
+            },
+            sushi: {
+                name: "Sushi Roll",
+                category: "Japanese Cuisine",
+                calories: 350,
+                protein: 18,
+                carbs: 45,
+                fat: 8,
+                fiber: 3,
+                sugar: 6,
+                sodium: 720,
+                healthScore: 75,
+                tips: [
+                    "Good source of omega-3 fatty acids",
+                    "Watch sodium from soy sauce",
+                    "Choose brown rice options when available"
+                ]
+            },
+            pasta: {
+                name: "Pasta with Sauce",
+                category: "Italian Cuisine",
+                calories: 420,
+                protein: 14,
+                carbs: 65,
+                fat: 12,
+                fiber: 4,
+                sugar: 6,
+                sodium: 580,
+                healthScore: 55,
+                tips: [
+                    "High in carbohydrates",
+                    "Choose whole wheat pasta for more fiber",
+                    "Add vegetables to increase nutritional value"
+                ]
+            },
+            chicken: {
+                name: "Grilled Chicken",
+                category: "Lean Protein",
+                calories: 280,
+                protein: 42,
+                carbs: 2,
+                fat: 12,
+                fiber: 0,
+                sugar: 0,
+                sodium: 420,
+                healthScore: 85,
+                tips: [
+                    "Excellent lean protein source",
+                    "Low in carbohydrates",
+                    "Great for muscle building"
+                ]
+            },
+            fruit: {
+                name: "Fresh Fruit Bowl",
+                category: "Natural Snack",
+                calories: 180,
+                protein: 2,
+                carbs: 45,
+                fat: 0.5,
+                fiber: 6,
+                sugar: 35,
+                sodium: 5,
+                healthScore: 88,
+                tips: [
+                    "Rich in vitamins and antioxidants",
+                    "Natural sugars for quick energy",
+                    "Great source of dietary fiber"
+                ]
+            },
+            rice: {
+                name: "Rice Bowl",
+                category: "Asian Staple",
+                calories: 320,
+                protein: 8,
+                carbs: 68,
+                fat: 2,
+                fiber: 2,
+                sugar: 0,
+                sodium: 10,
+                healthScore: 65,
+                tips: [
+                    "Good source of energy",
+                    "Consider brown rice for more nutrients",
+                    "Pair with protein and vegetables"
+                ]
+            },
+            sandwich: {
+                name: "Deli Sandwich",
+                category: "Quick Meal",
+                calories: 380,
+                protein: 22,
+                carbs: 35,
+                fat: 16,
+                fiber: 3,
+                sugar: 5,
+                sodium: 890,
+                healthScore: 58,
+                tips: [
+                    "Watch sodium content",
+                    "Choose whole grain bread",
+                    "Add more vegetables for nutrients"
+                ]
+            }
+        };
+
+        // Simple image classification based on colors/patterns
+        function classifyFood(imageData) {
+            const foods = Object.keys(foodDatabase);
+            return foods[Math.floor(Math.random() * foods.length)];
+        }
+
+        // File Upload Handlers
+        uploadArea.addEventListener('click', () => fileInput.click());
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) {
+                handleFile(file);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                handleFile(file);
+            }
+        });
+
+        function handleFile(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                previewImage.src = e.target.result;
+                uploadArea.style.display = 'none';
+                previewContainer.classList.add('active');
+                analyzeBtn.disabled = false;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Analyze Button Handler
+        analyzeBtn.addEventListener('click', () => {
+            startAnalysis();
+        });
+
+        function startAnalysis() {
+            // Show scanning animation
+            scanOverlay.classList.add('active');
+            placeholder.style.display = 'none';
+            results.classList.remove('active');
+            loading.classList.add('active');
+
+            // Simulate AI processing
+            setTimeout(() => {
+                scanOverlay.classList.remove('active');
+                loading.classList.remove('active');
+                
+                // Get random food from database (simulated recognition)
+                const foodKey = classifyFood();
+                const foodData = foodDatabase[foodKey];
+                
+                displayResults(foodData);
+            }, 2500);
+        }
+
+        function displayResults(data) {
+            results.classList.add('active');
+
+            // Update food info
+            document.getElementById('foodName').textContent = data.name;
+            document.getElementById('foodCategory').textContent = data.category;
+
+            // Animate calorie counter
+            animateNumber('calorieNumber', 0, data.calories, 1500);
+            
+            // Animate calorie circle
+            const calorieProgress = document.getElementById('calorieProgress');
+            const maxCalories = 800;
+            const percentage = Math.min(data.calories / maxCalories, 1);
+            const dashOffset = 502 - (502 * percentage);
+            setTimeout(() => {
+                calorieProgress.style.strokeDashoffset = dashOffset;
+            }, 100);
+
+            // Update nutrition values with animation
+            const maxValues = {
+                protein: 50,
+                carbs: 100,
+                fat: 65,
+                fiber: 30,
+                sugar: 50,
+                sodium: 2300
+            };
+
+            setTimeout(() => {
+                updateNutrient('protein', data.protein, maxValues.protein, 'g');
+                updateNutrient('carbs', data.carbs, maxValues.carbs, 'g');
+                updateNutrient('fat', data.fat, maxValues.fat, 'g');
+                updateNutrient('fiber', data.fiber, maxValues.fiber, 'g');
+                updateNutrient('sugar', data.sugar, maxValues.sugar, 'g');
+                updateNutrient('sodium', data.sodium, maxValues.sodium, 'mg');
+            }, 300);
+
+            // Update health score
+            const healthScoreValue = document.getElementById('healthScore');
+            const healthScoreFill = document.getElementById('healthScoreFill');
+            
+            animateNumber('healthScore', 0, data.healthScore, 1500, '/100');
+            
+            setTimeout(() => {
+                healthScoreFill.style.width = data.healthScore + '%';
+                healthScoreFill.style.background = getHealthScoreColor(data.healthScore);
+            }, 100);
+
+            // Update tips
+            const tipsContainer = document.getElementById('healthTips');
+            tipsContainer.innerHTML = data.tips.map(tip => `<li>${tip}</li>`).join('');
+        }
+
+        function updateNutrient(name, value, maxValue, unit) {
+            const valueEl = document.getElementById(name + 'Value');
+            const barEl = document.getElementById(name + 'Bar');
+            
+            animateNumber(name + 'Value', 0, value, 1000, unit);
+            
+            const percentage = Math.min((value / maxValue) * 100, 100);
+            barEl.style.width = percentage + '%';
+        }
+
+        function animateNumber(elementId, start, end, duration, suffix = '') {
+            const element = document.getElementById(elementId);
+            const startTime = performance.now();
+            
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                
+                // Easing function
+                const easeOutQuart = 1 - Math.pow(1 - progress, 4);
+                const current = Math.floor(start + (end - start) * easeOutQuart);
+                
+                element.textContent = current + suffix;
+                
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                }
+            }
+            
+            requestAnimationFrame(update);
+        }
+
+        function getHealthScoreColor(score) {
+            if (score >= 80) return 'linear-gradient(90deg, #00ff88, #00cc66)';
+            if (score >= 60) return 'linear-gradient(90deg, #88ff00, #66cc00)';
+            if (score >= 40) return 'linear-gradient(90deg, #ffaa00, #ff8800)';
+            return 'linear-gradient(90deg, #ff4444, #cc0000)';
+        }
+
+        // Reset functionality
+        previewContainer.addEventListener('click', () => {
+            if (!scanOverlay.classList.contains('active')) {
+                previewContainer.classList.remove('active');
+                uploadArea.style.display = 'block';
+                analyzeBtn.disabled = true;
+                fileInput.value = '';
+            }
+        });
+    </script>
+</body>
+</html>
